@@ -1,0 +1,10 @@
+{
+  "name": "morse-code-translator",
+  "version": "1.0.0",
+  "description": "Split-pane English to Morse code translator website with per-word and per-sentence breakdown and Web Audio playback",
+  "main": "morse.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test morse.test.js"
+  }
+}

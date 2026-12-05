@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Morse Code Translator — English &amp; Morse Studio</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="signal-beacon" id="signalBeacon" title="Live signal indicator" aria-hidden="true">
+            <span class="beacon-core"></span>
+          </div>
+          <div class="brand-text">
+            <h1>Morse Code Translator</h1>
+            <p class="subtitle" id="subtitleText">
+              Type English words or sentences on the left · View full &amp; per-word Morse on the right
+            </p>
+          </div>
+        </div>
+
+        <div class="topbar-controls">
+          <div class="segmented" role="group" aria-label="Translation direction">
+            <button
+              type="button"
+              class="seg-btn active"
+              id="modeEngToMorse"
+              data-mode="en-to-morse"
+            >
+              English &rarr; Morse
+            </button>
+            <button
+              type="button"
+              class="seg-btn"
+              id="modeMorseToEng"
+              data-mode="morse-to-en"
+            >
+              Morse &rarr; English
+            </button>
+          </div>
+
+          <div class="segmented" role="group" aria-label="Morse display style">
+            <button
+              type="button"
+              class="seg-btn active"
+              id="styleAsciiBtn"
+              data-style="ascii"
+              title="Standard ASCII dot and hyphen (. -)"
+            >
+              . &minus;
+            </button>
+            <button
+              type="button"
+              class="seg-btn"
+              id="styleVisualBtn"
+              data-style="visual"
+              title="Visual middle dot and minus (&middot; &minus;)"
+            >
+              &middot; &minus;
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main class="translator-grid" aria-label="Morse code translator workspace">
+        <!-- LEFT SIDE: INPUT (English words & sentences by default) -->
+        <section class="pane pane-left" aria-labelledby="leftPaneTitle">
+          <div class="pane-header">
+            <div class="pane-title-group">
+              <span class="pane-badge" id="leftBadge">INPUT</span>
+              <h2 id="leftPaneTitle">English Words &amp; Sentences</h2>
+            </div>
+            <div class="pane-actions">
+              <button type="button" class="btn btn-ghost" id="pasteBtn" title="Paste from clipboard">
+                Paste
+              </button>
+              <button type="button" class="btn btn-ghost" id="clearBtn" title="Clear input">
+                Clear
+              </button>
+            </div>
+          </div>
+
+          <div class="editor-wrap">
+            <label for="sourceInput" class="sr-only" id="sourceInputLabel">
+              Enter English words or sentences to translate to Morse code
+            </label>
+            <textarea
+              id="sourceInput"
+              class="source-textarea"
+              spellcheck="true"
+              placeholder="Type English words or sentences here...&#10;&#10;Example:&#10;Hello world!&#10;Signal received at 09:30. Standing by?"
+            ></textarea>
+          </div>
+
+          <div class="pane-meta">
+            <div class="stats-row" id="inputStats" aria-live="polite">
+              <span><strong>0</strong> words</span>
+              <span class="dot-sep">&bull;</span>
+              <span><strong>0</strong> sentences</span>
+              <span class="dot-sep">&bull;</span>
+              <span><strong>0</strong> chars</span>
+            </div>
+          </div>
+
+          <div class="notice-banner hidden" id="unsupportedNotice" role="status">
+            <span class="notice-icon" aria-hidden="true">!</span>
+            <span id="unsupportedMessage"></span>
+          </div>
+        </section>
+
+        <!-- RIGHT SIDE: TRANSLATED OUTPUT + PER-WORD & PER-SENTENCE BREAKDOWN -->
+        <section class="pane pane-right" aria-labelledby="rightPaneTitle">
+          <div class="pane-header">
+            <div class="pane-title-group">
+              <span class="pane-badge badge-accent" id="rightBadge">TRANSLATED</span>
+              <h2 id="rightPaneTitle">Morse Code Output</h2>
+            </div>
+
+            <div class="pane-actions">
+              <button type="button" class="btn btn-signal" id="playAllBtn" disabled>
+                <span class="play-dot" aria-hidden="true"></span>
+                <span id="playAllLabel">Play Signal</span>
+              </button>
+              <button type="button" class="btn btn-ghost" id="stopAudioBtn" disabled>
+                Stop
+              </button>
+              <button type="button" class="btn btn-primary" id="copyFullBtn">
+                Copy All
+              </button>
+            </div>
+          </div>
+
+          <div class="full-output-box" id="fullOutputBox" aria-live="polite">
+            <div class="empty-placeholder" id="fullOutputPlaceholder">
+              Your translated Morse code will appear here automatically as you type on the left.
+            </div>
+            <pre class="full-output-text hidden" id="fullOutputText"></pre>
+          </div>
+
+          <div class="breakdown-section">
+            <div class="breakdown-header">
+              <h3 id="breakdownHeading">By Sentence &amp; Word</h3>
+              <span class="breakdown-hint" id="breakdownHint">
+                Click any word or sentence to hear its signal
+              </span>
+            </div>
+
+            <div class="breakdown-list" id="breakdownList">
+              <div class="breakdown-empty" id="breakdownEmpty">
+                Each sentence and word from the left input will be broken down individually here.
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <section class="reference-drawer" aria-label="International Morse Code Reference">
+        <button
+          type="button"
+          class="drawer-toggle"
+          id="referenceToggleBtn"
+          aria-expanded="false"
+          aria-controls="referenceContent"
+        >
+          <span>International Morse Code Reference Chart (A&ndash;Z, 0&ndash;9, Punctuation)</span>
+          <span class="drawer-chevron" aria-hidden="true">&#9662;</span>
+        </button>
+
+        <div class="drawer-content hidden" id="referenceContent">
+          <div class="ref-note">
+            Click any tile to insert it into the English input (or preview its sound in Morse mode).
+          </div>
+          <div class="ref-groups" id="referenceGrid"></div>
+        </div>
+      </section>
+    </div>
+
+    <script src="morse.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
